@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>statt oder ohne? Das Grammatikspiel</title>
+<meta name="claude:search" content="A German B1 grammar game on statt, ohne, statt dass and ohne dass. Two teams take turns filling gaps and choosing the correct sentence about sustainable everyday life. Green recycling-themed quiz with scores.">
+<style>
+:root{color-scheme:light;--bg:#eef5ee;--card:#fff;--ink:#14351f;--line:#b9d3bd;--acc:#1f7a43;--on:#fff;--ok:#c8efd1;--no:#f8d0ca;--sun:#f3b61f}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1f15;--card:#182e20;--ink:#e7f3e9;--line:#355540;--acc:#6fd391;--on:#0f1f15;--ok:#1f5a34;--no:#6b2a22}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1f15;--card:#182e20;--ink:#e7f3e9;--line:#355540;--acc:#6fd391;--on:#0f1f15;--ok:#1f5a34;--no:#6b2a22}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:16px}
+h1{margin:0 0 12px;font-size:1.7rem;color:var(--acc)}
+.teams{display:flex;gap:8px}
+.team{flex:1;padding:8px;border:3px solid var(--line);border-radius:30px;text-align:center}
+.team.on{border-color:var(--sun);font-weight:700}
+#info{margin:12px 0 4px}
+#q{background:var(--card);border-left:8px solid var(--acc);padding:18px;font-size:1.3rem;min-height:110px}
+button{display:block;width:100%;margin-top:8px;padding:13px;font:inherit;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:10px;cursor:pointer}
+button:disabled{cursor:default}
+button.ok{background:var(--ok);border-color:var(--acc)}
+button.no{background:var(--no)}
+#why{min-height:3em}
+#next{background:var(--acc);color:var(--on);text-align:center;font-weight:700}
+</style></head><body><main>
+<h1>statt oder ohne?</h1>
+<div class="teams"><div class="team" id="t0"></div><div class="team" id="t1"></div></div>
+<p id="info"></p><div id="q"></div><div id="a"></div><p id="why" aria-live="polite"></p>
+<button id="next" hidden>Weiter</button>
+</main>
+<script>
+// Lücke: [Satz, richtige Antwort]
+const gaps=`Er verlässt das Zimmer, ___ das Licht auszuschalten.|ohne
+Ich nehme den Bus, ___ mit dem Auto zu fahren.|statt
+Sie geht einkaufen, ___ eine Tasche mitzunehmen.|ohne
+___ Wasser in Flaschen zu kaufen, trinke ich Leitungswasser.|statt
+Er duscht, ___ viel Wasser zu verbrauchen.|ohne
+Wir reparieren das Rad, ___ ein neues zu kaufen.|statt
+Sie wirft das Essen weg, ___ es zu probieren.|ohne
+Ich bringe meine Tasse mit, ___ einen Becher zu benutzen.|statt
+Er kauft das Handy, ___ den Preis zu vergleichen.|ohne
+Wir kochen zu Hause, ___ Essen zu bestellen.|statt
+Sie fährt los, ___ sich zu verabschieden.|ohne
+___ die Treppe zu nehmen, fährt er mit dem Aufzug.|statt
+Man kann Energie sparen, ___ viel Geld auszugeben.|ohne
+Er nimmt mein Fahrrad, ___ ich es weiß.|ohne dass
+Die Kinder gehen raus, ___ die Mutter es merkt.|ohne dass
+___ er selbst kocht, kocht seine Frau jeden Abend.|statt dass
+Sie hilft mir, ___ ich sie darum bitte.|ohne dass
+___ die Stadt Parkplätze baut, sollte sie Radwege bauen.|statt dass
+Der Müll verschwindet nicht, ___ jemand ihn wegbringt.|ohne dass
+___ der Chef anruft, schreibt seine Assistentin eine E-Mail.|statt dass`;
+// Satzbau: richtig|falsch|falsch
+const orders=`Er geht, ohne Tschüss zu sagen.|Er geht, ohne zu sagen Tschüss.|Er geht, ohne Tschüss sagen zu.
+Ich laufe, statt den Bus zu nehmen.|Ich laufe, statt zu nehmen den Bus.|Ich laufe, statt den Bus nehmen.
+Sie geht, ohne das Licht auszumachen.|Sie geht, ohne das Licht zu ausmachen.|Sie geht, ohne das Licht ausmachen zu.
+Er schläft, anstatt für die Prüfung zu lernen.|Er schläft, anstatt zu lernen für die Prüfung.|Er schläft, anstatt für die Prüfung lernen.
+Sie kauft ein, ohne Plastiktüten zu benutzen.|Sie kauft ein, ohne benutzen Plastiktüten zu.|Sie kauft ein, ohne zu Plastiktüten benutzen.
+Er geht, ohne dass ich es sehe.|Er geht, ohne dass ich sehe es.|Er geht, ohne dass ich es zu sehen.
+Wir fahren Rad, statt im Stau zu stehen.|Wir fahren Rad, statt zu stehen im Stau.|Wir fahren Rad, statt im Stau stehen.
+Ich spare Strom, ohne im Dunkeln zu sitzen.|Ich spare Strom, ohne zu im Dunkeln sitzen.|Ich spare Strom, ohne im Dunkeln sitzen.
+Statt fernzusehen, liest sie ein Buch.|Statt zu fernsehen, liest sie ein Buch.|Statt fernzusehen, sie liest ein Buch.
+Er lebt nachhaltig, ohne auf alles zu verzichten.|Er lebt nachhaltig, ohne zu verzichten auf alles.|Er lebt nachhaltig, ohne auf alles verzichten.`;
+const $=id=>document.getElementById(id),mix=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const why={"ohne":"etwas passiert nicht, gleiches Subjekt: ohne … zu","statt":"Alternative, gleiches Subjekt: statt … zu","ohne dass":"etwas passiert nicht, neues Subjekt: ohne dass","statt dass":"Alternative, hier mit neuem Subjekt: statt dass"};
+let list,i,score,turn;
+function start(){list=mix([...gaps.split("\n").map(l=>{const[s,r]=l.split("|");return{s,r,o:["statt","ohne","statt dass","ohne dass"]}}),...orders.split("\n").map(l=>{const o=l.split("|");return{s:"Welcher Satz ist richtig?",r:o[0],o:mix([...o])}})]);i=0;score=[0,0];turn=0;show()}
+function board(){[0,1].forEach(n=>{$("t"+n).textContent="Team "+"AB"[n]+": "+score[n];$("t"+n).className="team"+(n==turn?" on":"")})}
+function show(){board();const x=list[i];$("info").textContent="Frage "+(i+1)+" von "+list.length+". Team "+"AB"[turn]+" ist dran.";$("q").textContent=x.s;$("why").textContent="";$("next").hidden=true;$("a").innerHTML="";
+x.o.forEach(t=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>pick(b,t,x);$("a").appendChild(b)})}
+function pick(b,t,x){[...$("a").children].forEach(c=>{c.disabled=true;if(c.textContent==x.r)c.className="ok"});const good=t==x.r;if(good)score[turn]++;else b.className="no";board();
+$("why").textContent=(good?"Richtig! ":"Leider falsch. ")+(why[x.r]||"„zu“ steht direkt vor dem Infinitiv am Ende; bei trennbaren Verben in der Mitte. Nach „dass“ steht das Verb am Ende, ohne „zu“.");$("next").hidden=false}
+$("next").onclick=()=>{if($("next").textContent=="Neu spielen"){$("next").textContent="Weiter";return start()}
+if(++i<list.length){turn=1-turn;return show()}
+$("q").textContent=score[0]==score[1]?"Unentschieden!":"Team "+(score[0]>score[1]?"A":"B")+" gewinnt!";$("a").innerHTML="";$("why").textContent="";$("info").textContent="Ende";$("next").textContent="Neu spielen"};
+start();
+</script></body></html>
